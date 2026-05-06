@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { BarbershopInfo } from "@/app/_components/barbershop-info"
+import { EstablishmentInfo } from "@/app/_components/establishment-info"
 import Header from "@/app/_components/header"
 import PhoneItem from "@/app/_components/phone-item"
 import ServiceItem from "@/app/_components/service-item"
@@ -20,30 +20,34 @@ import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import RatingForm from "@/app/_components/rating-form"
+import RatingsDialog from "@/app/_components/ratings-dialog"
 
-interface BarbershopPageProps {
+interface EstablishmentPageProps {
   params: {
     id: string
   }
 }
 
-const BarbershopPage = async ({ params }: BarbershopPageProps) => {
+const EstablishmentPage = async ({ params }: EstablishmentPageProps) => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const barbershop = (await (db as any).barbershop.findUnique({
+  const establishment = (await (db as any).establishment.findUnique({
     where: {
       id: params.id,
     },
     include: {
       services: true,
-      ratings: true,
+      ratings: {
+        include: { user: true },
+        orderBy: { createdAt: "desc" },
+      },
     },
   })) as any
 
   const session = await getServerSession(authOptions)
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const ratings: { score: number; userId: string; comment?: string }[] =
-    (barbershop?.ratings ?? []) as any
+  const ratings: { id: string; score: number; userId: string; comment?: string | null; createdAt: string; user: { name?: string | null; image?: string | null } }[] =
+    (establishment?.ratings ?? []) as any
   const ratingCount = ratings.length
   const average = ratingCount
     ? ratings.reduce((acc: number, r) => acc + (r.score ?? 0), 0) / ratingCount
@@ -52,7 +56,7 @@ const BarbershopPage = async ({ params }: BarbershopPageProps) => {
   const userId = (session?.user as any)?.id as string | undefined
   const userRating = ratings.find((r) => r.userId === userId)
 
-  if (!barbershop) {
+  if (!establishment) {
     return notFound()
   }
 
@@ -66,8 +70,8 @@ const BarbershopPage = async ({ params }: BarbershopPageProps) => {
         <div className="lg:flex-1">
           <div className="relative h-[250px] w-full md:h-[485px]">
             <Image
-              src={barbershop.imageUrl}
-              alt={barbershop.name}
+              src={establishment.imageUrl}
+              alt={establishment.name}
               fill
               className="object-cover md:rounded-lg"
             />
@@ -97,41 +101,49 @@ const BarbershopPage = async ({ params }: BarbershopPageProps) => {
             </Sheet>
           </div>
 
+          {/* NOME, ENDEREÇO E MÉDIA */}
           <div className="border-b border-solid p-5 md:px-0 lg:flex lg:items-start lg:justify-between lg:border-0">
             <div>
               <h1 className="mb-3 text-xl font-bold lg:text-3xl">
-                {barbershop.name}
+                {establishment.name}
               </h1>
 
               <div className="mb-2 flex items-center gap-2">
                 <MapPinIcon className="text-primary" size={18} />
-                <p className="text-sm">{barbershop?.address}</p>
+                <p className="text-sm">{establishment?.address}</p>
               </div>
             </div>
 
-            <div className="mx-auto flex max-w-[300px] flex-col items-center gap-2 rounded-lg bg-card px-5 py-3">
-              <div className="flex items-center gap-2">
-                <StarIcon className="fill-primary text-primary" size={18} />
-                <p className="text-sm lg:text-xl">{averageDisplay}</p>
-              </div>
-              <p className="text-sm">({ratingCount} avaliações)</p>
-              {session ? (
-                <div className="mt-3 w-full lg:w-auto">
-                  <RatingForm
-                    barbershopId={barbershop.id}
-                    initialScore={userRating?.score ?? null}
-                    initialComment={userRating?.comment ?? null}
-                  />
+            <RatingsDialog
+              ratings={JSON.parse(JSON.stringify(ratings))}
+              average={averageDisplay}
+            >
+              <button className="mx-auto flex max-w-[300px] cursor-pointer flex-col items-center gap-2 rounded-lg bg-card px-5 py-3 transition hover:bg-card/80">
+                <div className="flex items-center gap-2">
+                  <StarIcon className="fill-primary text-primary" size={18} />
+                  <p className="text-sm lg:text-xl">{averageDisplay}</p>
                 </div>
-              ) : null}
-            </div>
+                <p className="text-sm">({ratingCount} avaliações)</p>
+              </button>
+            </RatingsDialog>
           </div>
+
+          {/* FORMULÁRIO DE AVALIAÇÃO */}
+          {session && (
+            <div className="border-b border-solid p-5 md:px-0">
+              <RatingForm
+                establishmentId={establishment.id}
+                initialScore={userRating?.score ?? null}
+                initialComment={userRating?.comment ?? null}
+              />
+            </div>
+          )}
 
           <div className="space-y-2 border-b border-solid p-5 md:px-0 lg:hidden">
             <h2 className="text-xs font-bold uppercase text-gray-400">
               Sobre nós
             </h2>
-            <p className="text-justify text-sm">{barbershop.description}</p>
+            <p className="text-justify text-sm">{establishment.description}</p>
           </div>
 
           <div className="space-y-3 border-b border-solid p-3 md:px-0 lg:border-0">
@@ -140,11 +152,11 @@ const BarbershopPage = async ({ params }: BarbershopPageProps) => {
             </h2>
 
             <div className="space-y-3 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
-              {barbershop.services.map((service: any) => (
+              {establishment.services.map((service: any) => (
                 <ServiceItem
                   key={service.id}
                   service={JSON.parse(JSON.stringify(service))}
-                  barbershop={JSON.parse(JSON.stringify(barbershop))}
+                  establishment={JSON.parse(JSON.stringify(establishment))}
                 />
               ))}
             </div>
@@ -154,7 +166,7 @@ const BarbershopPage = async ({ params }: BarbershopPageProps) => {
         {/* SIDEBAR */}
         <div className="w-full lg:w-[32%] lg:rounded-lg lg:bg-card lg:p-5">
           <div className="hidden lg:block">
-            <BarbershopInfo barbershop={barbershop} />
+            <EstablishmentInfo establishment={establishment} />
           </div>
 
           {/* DESCRIÇÃO */}
@@ -164,7 +176,7 @@ const BarbershopPage = async ({ params }: BarbershopPageProps) => {
             </h2>
 
             <p className="text-justify text-sm text-gray-500">
-              {barbershop?.description}
+              {establishment?.description}
             </p>
           </div>
 
@@ -174,7 +186,7 @@ const BarbershopPage = async ({ params }: BarbershopPageProps) => {
               Contato
             </h2>
 
-            {barbershop.phones.map((phone: any, index: number) => (
+            {establishment.phones.map((phone: any, index: number) => (
               <PhoneItem key={index} phone={phone} />
             ))}
           </div>
@@ -249,4 +261,4 @@ const BarbershopPage = async ({ params }: BarbershopPageProps) => {
   )
 }
 
-export default BarbershopPage
+export default EstablishmentPage

@@ -11,7 +11,7 @@ import { getConfirmedBookings } from "./_data/get-confirmed-bookings"
 
 import Header from "./_components/header"
 import { Button } from "./_components/ui/button"
-import BarbershopItem from "./_components/barbershop-item"
+import EstablishmentItem from "./_components/establishment-item"
 import BookingItem from "./_components/booking-item"
 import Search from "./_components/search"
 import ServiceItem from "./_components/service-item"
@@ -26,12 +26,12 @@ import {
 const Home = async () => {
   const session = await getServerSession(authOptions)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const barbershops = await (db as any).barbershop.findMany({
+  const establishments = await (db as any).establishment.findMany({
     include: { ratings: true, services: true },
   })
 
-  // Order recommended barbershops by average rating (desc)
-  const barbershopsWithAvg = barbershops
+  // Order recommended establishments by average rating (desc)
+  const establishmentsWithAvg = establishments
     .map((b: any) => {
       const ratings = b.ratings ?? []
       const count = ratings.length
@@ -80,14 +80,9 @@ const Home = async () => {
                 key={option.title}
                 asChild
               >
-                <Link href={`/barbershops?service=${option.title}`}>
-                  <Image
-                    src={option.imageUrl}
-                    width={16}
-                    height={16}
-                    alt={option.title}
-                  />
-                  {option.title}
+                <Link href={`/services?category=${option.title}`}>
+                  <option.icon size={16} className="shrink-0" />
+                  <span className="whitespace-nowrap">{option.title}</span>
                 </Link>
               </Button>
             ))}
@@ -125,8 +120,8 @@ const Home = async () => {
           </h2>
 
           <div className="w-full">
-            {barbershopsWithAvg.length > 0 && (
-              <BarbershopItem barbershop={barbershopsWithAvg[0]} />
+            {establishmentsWithAvg.length > 0 && (
+              <EstablishmentItem establishment={establishmentsWithAvg[0]} />
             )}
           </div>
         </div>
@@ -140,7 +135,7 @@ const Home = async () => {
 
         <Carousel opts={{ align: "start" }}>
           <CarouselContent className="gap-2 xl:gap-4">
-            {barbershops[0]?.services?.map((service: any) => (
+            {establishments[0]?.services?.map((service: any) => (
               <CarouselItem
                 key={service.id}
                 className="basis-[85%] sm:basis-1/2 lg:basis-1/3"
@@ -148,7 +143,7 @@ const Home = async () => {
                 <div className="h-full pr-1 sm:pr-0">
                   <ServiceItem
                     service={JSON.parse(JSON.stringify(service))}
-                    barbershop={JSON.parse(JSON.stringify(barbershops[0]))}
+                    establishment={JSON.parse(JSON.stringify(establishments[0]))}
                   />
                 </div>
               </CarouselItem>

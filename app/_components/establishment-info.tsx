@@ -1,14 +1,14 @@
-import { Barbershop } from "@prisma/client"
+import { Establishment } from "@prisma/client"
 import Image from "next/image"
 
 import { Avatar, AvatarImage } from "./ui/avatar"
 import { Card, CardContent } from "./ui/card"
 
-interface BarbershopInfoProps {
-  barbershop: Barbershop
+interface EstablishmentInfoProps {
+  establishment: Establishment
 }
 
-export function BarbershopInfo({ barbershop }: BarbershopInfoProps) {
+export function EstablishmentInfo({ establishment }: EstablishmentInfoProps) {
   return (
     <a 
       href="https://maps.app.goo.gl/2pRCDQZQGjC8f5c1A"
@@ -17,7 +17,7 @@ export function BarbershopInfo({ barbershop }: BarbershopInfoProps) {
       className="relative flex h-[180px] w-full items-end transition-opacity hover:opacity-90"
     >
       <Image
-        alt={`Mapa da Estética Automotiva ${barbershop.name}`}
+        alt={`Mapa de ${establishment.name}`}
         src="/map.svg"
         fill
         className="rounded-xl object-cover"
@@ -26,12 +26,12 @@ export function BarbershopInfo({ barbershop }: BarbershopInfoProps) {
       <Card className="z-50 mx-5 mb-3 w-full rounded-xl lg:mx-12 lg:mb-5 cursor-pointer">
         <CardContent className="flex items-center gap-3 px-5 py-3">
           <Avatar>
-            <AvatarImage src={barbershop.imageUrl} />
+            <AvatarImage src={establishment.imageUrl} />
           </Avatar>
 
           <div>
-            <h3 className="font-bold">{barbershop.name}</h3>
-            <p className="text-xs">{barbershop.address}</p>
+            <h3 className="font-bold">{establishment.name}</h3>
+            <p className="text-xs">{establishment.address}</p>
           </div>
         </CardContent>
       </Card>

@@ -14,6 +14,9 @@ const nunito = Nunito({
 export const metadata: Metadata = {
   title: "Garagem Elshaday",
   description: "Agendamentos em menos de 1 minuto",
+  icons: {
+    icon: "/Logo-GE.png",
+  },
 }
 
 export default function RootLayout({

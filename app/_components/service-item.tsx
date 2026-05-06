@@ -1,6 +1,6 @@
 "use client"
 
-import { Barbershop, BarbershopService, Booking } from "@prisma/client"
+import { Establishment, Service, Booking } from "@prisma/client"
 import Image from "next/image"
 import { Button } from "./ui/button"
 import { Card, CardContent } from "./ui/card"
@@ -32,62 +32,14 @@ import {
 import BookingSummary from "./booking-summary"
 
 interface ServiceItemProps {
-  service: BarbershopService
-  barbershop: Pick<Barbershop, "name">
+  service: Service
+  establishment: Pick<Establishment, "name">
 }
 
-const TIME_LIST = [
-  "08:00",
-  "08:30",
-  "09:00",
-  "09:30",
-  "10:00",
-  "10:30",
-  "11:00",
-  "11:30",
-  "12:00",
-  "12:30",
-  "13:00",
-  "13:30",
-  "14:00",
-  "14:30",
-  "15:00",
-  "15:30",
-  "16:00",
-  "16:30",
-  "17:00",
-  "17:30",
-  "18:00",
-]
+import { TIME_LIST } from "../_constants/booking"
+import { getTimeList } from "../_lib/booking-utils"
 
-interface GetTimeListProps {
-  bookings: Booking[]
-  selectedDay: Date
-}
-
-const getTimeList = ({ bookings, selectedDay }: GetTimeListProps) => {
-  return TIME_LIST.filter((time) => {
-    const hour = Number(time.split(":")[0])
-    const minutes = Number(time.split(":")[1])
-
-    const timeIsOnThePast = isPast(set(new Date(), { hours: hour, minutes }))
-    if (timeIsOnThePast && isToday(selectedDay)) {
-      return false
-    }
-
-    const hasBookingOnCurrentTime = bookings.some(
-      (booking) =>
-        booking.date.getHours() === hour &&
-        booking.date.getMinutes() === minutes,
-    )
-    if (hasBookingOnCurrentTime) {
-      return false
-    }
-    return true
-  })
-}
-
-const ServiceItem = ({ service, barbershop }: ServiceItemProps) => {
+const ServiceItem = ({ service, establishment }: ServiceItemProps) => {
   const { data } = useSession()
   const router = useRouter()
   const [signInDialogIsOpen, setSignInDialogIsOpen] = useState(false)
@@ -95,7 +47,7 @@ const ServiceItem = ({ service, barbershop }: ServiceItemProps) => {
   const [selectedTime, setSelectedTime] = useState<string | undefined>(
     undefined,
   )
-  const [dayBookings, setDayBookings] = useState<Booking[]>([])
+  const [dayBookings, setDayBookings] = useState<(Booking & { service: Service })[]>([])
   const [bookingSheetIsOpen, setBookingSheetIsOpen] = useState(false)
 
   useEffect(() => {
@@ -154,9 +106,9 @@ const ServiceItem = ({ service, barbershop }: ServiceItemProps) => {
           onClick: () => router.push("/bookings"),
         },
       })
-    } catch (error) {
+    } catch (error: any) {
       console.error(error)
-      toast.error("Erro ao criar reserva!")
+      toast.error(error.message || "Erro ao criar reserva!")
     }
   }
 
@@ -165,6 +117,7 @@ const ServiceItem = ({ service, barbershop }: ServiceItemProps) => {
     return getTimeList({
       bookings: dayBookings,
       selectedDay,
+      newServiceDuration: service.durationMinutes,
     })
   }, [dayBookings, selectedDay])
 
@@ -196,23 +149,27 @@ const ServiceItem = ({ service, barbershop }: ServiceItemProps) => {
             {/* PREÇO E BOTÃO */}
             {/* 3. Adicionado gap-2 para afastar o botão do preço */}
             <div className="mt-auto flex items-center justify-between gap-2">
-              <p className="truncate text-sm font-bold text-primary xl:text-base">
-                {Intl.NumberFormat("pt-BR", {
-                  style: "currency",
-                  currency: "BRL",
-                }).format(Number(service.price))}
-              </p>
+              <div className="flex flex-col">
+                <p className="text-sm font-bold text-red-400 xl:text-base">
+                  {Intl.NumberFormat("pt-BR", {
+                    style: "currency",
+                    currency: "BRL",
+                  }).format(Number(service.price))}
+                </p>
+                <p className="text-xs text-gray-400">
+                  ⏱ {service.durationMinutes} min
+                </p>
+              </div>
 
               <Sheet
                 open={bookingSheetIsOpen}
                 onOpenChange={handleBookingSheetOpenChange}
               >
-                {/* 4. Adicionado flex-shrink-0 para garantir que o botão não seja esmagado */}
                 <Button
                   variant="secondary"
                   size="sm"
+                  className="xl:px-8 xl:py-5"
                   onClick={handleBookingClick}
-                  className="flex-shrink-0"
                 >
                   Reservar
                 </Button>
@@ -302,7 +259,7 @@ const ServiceItem = ({ service, barbershop }: ServiceItemProps) => {
                   {selectedDate && (
                     <div className="px-4 py-2">
                       <BookingSummary
-                        barbershop={barbershop}
+                        establishment={establishment}
                         service={service}
                         selectedDate={selectedDate}
                       />

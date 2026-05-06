@@ -1,85 +1,97 @@
 <div>
 
-# ✂️ Saas de Agendamentos para Barbearias - FSW Barber
+# 🗓️ Sistema de Agendamento Genérico - Garagem Elshaday
 
-Meu objetivo é criar uma aplicação web que permita agendar serviços de várias barbearias de forma simples e eficiente, facilitando a vida dos clientes e dos barbeiros. O sistema permite que os usuários encontrem barbearias, visualizem serviços disponíveis, façam reservas e gerenciem seus agendamentos diretamente do celular.
+Meu objetivo é criar uma aplicação web que permita agendar serviços de diversos tipos de estabelecimentos de forma simples e eficiente, facilitando a vida dos clientes e prestadores de serviço. O sistema permite que os usuários encontrem estabelecimentos, visualizem serviços disponíveis, façam reservas e gerenciem seus agendamentos diretamente do celular.
 
-- O Website está disponível em `https://fsw-barber-gules-five.vercel.app`.
+## 🚀 Tecnologias
 
-<br/>
+Este projeto foi desenvolvido com as seguintes tecnologias:
 
-</div>
+- [React](https://reactjs.org)
+- [Next.js](https://nextjs.org)
+- [TypeScript](https://www.typescriptlang.org)
+- [Tailwind CSS](https://tailwindcss.com)
+- [Prisma](https://www.prisma.io)
+- [PostgreSQL](https://www.postgresql.org)
+- [NextAuth.js](https://next-auth.js.org)
+- [Shadcn UI](https://ui.shadcn.com)
+- [Lucide React](https://lucide.dev)
 
-<div>
+## 💻 Projeto
 
-## 🚀 Funcionalidades
+- O Website está disponível em `https://sistema-agendamento-elshaday.vercel.app`.
 
-- 🔍 **Pesquisa de Barbearias**: Encontre rapidamente barbearias próximas e populares. <br/>
-- 🗓️ **Agendamento de Serviços**: Reserve cortes de cabelo, barba e outros serviços com facilidade. <br/>
-- 🔐 **Autenticação com Google**: Login seguro e rápido utilizando sua conta Google, integrado com **NextAuth**. <br/>
-- 📅 **Gerenciamento de Agendamentos**: Visualize e cancele seus agendamentos diretamente na plataforma. <br/>
-- 📱 **Interface Responsiva**: Design otimizado para dispositivos móveis, utilizando **Tailwind CSS**. <br/>
-- 🛠️ **Sistema de Reservas**: Backend robusto com **Prisma** e **PostgreSQL** para gerenciar dados de usuários e reservas.
+---
 
-<br/>
+### Funcionalidades
 
-## 🛠️ Tecnologias Utilizadas
+- 🔍 **Pesquisa de Estabelecimentos**: Encontre rapidamente locais próximos e populares. <br/>
+- 📅 **Agendamento Online**: Escolha o serviço, a data e o horário de sua preferência. <br/>
+- 👤 **Perfil do Usuário**: Gerencie seus agendamentos e histórico de serviços. <br/>
+- 📱 **Design Responsivo**: Acesse de qualquer dispositivo, seja computador ou celular. <br/>
 
-- 💻 **Frontend**: TypeScript, React, Next.js, Tailwind CSS e Shadcn <br/>
-- 🗄️ **Backend**: Node.js, Prisma, PostgreSQL <br/>
-- 🔑 **Autenticação**: NextAuth <br/>
-- 🛠️ **Bibliotecas Adicionais**: Lucide-react, Date-fns e Git Hooks
+---
 
-<br/>
+## 🛠️ Instalação
 
-## 🔧 Configuração do Projeto
+Antes de começar, você precisará ter o [Node.js](https://nodejs.org/en/) e o [Git](https://git-scm.com/) instalados em sua máquina. Além disso, é recomendável ter um banco de dados PostgreSQL configurado.
 
-1. 🔄 **Clone este repositório**:
+1. Clone o repositório:
    ```bash
-   git clone https://github.com/gildaciolopes/fsw-barber.git
+   git clone https://github.com/jhonathanhenrique/SistemaAgendamento-GaragemElshaday.git
    ```
-2. 📦 **Instale as dependências**:
+
+2. Instale as dependências:
    ```bash
    npm install
    ```
-3. 🔑 **Configure as variáveis de ambiente**:
 
-   - Crie um arquivo `.env.local` no diretório raiz do projeto com as seguintes variáveis:
-
+3. Configure as variáveis de ambiente:
+   Crie um arquivo `.env` na raiz do projeto e adicione as seguintes variáveis:
    ```env
-   DATABASE_URL="postgresql://user:password@localhost:5432/database_name?schema=public"
-   GOOGLE_CLIENT_ID="your_google_client_id"
-   GOOGLE_CLIENT_SECRET="your_google_client_secret"
+   DATABASE_URL="postgresql://usuario:senha@host:porta/banco?schema=public"
+   NEXTAUTH_SECRET="sua_chave_secreta"
+   GOOGLE_CLIENT_ID="seu_google_client_id"
+   GOOGLE_CLIENT_SECRET="seu_google_client_secret"
    ```
 
-   - Substitua `your_google_client_id` e `your_google_client_secret` pelos valores fornecidos pelo Google.
-   - Substitua `user`, `password`, `database_name` e `schema` pelos valores apropriados para o seu banco de dados.
-
-4. 🔑 **Execute as migrações do banco de dados:**:
-
+4. Execute as migrações do Prisma:
    ```bash
    npx prisma migrate dev
    ```
 
-5. 🚀 **Inicie o servidor de desenvolvimento**:
-
+5. Inicie o servidor de desenvolvimento:
    ```bash
    npm run dev
    ```
 
-   <br/>
+6. Acesse `http://localhost:3000` em seu navegador.
 
-   </div>
+---
 
-# Fluxograma de Desenvolvimento:
+## ✅ Checklist
 
-## Setup do projeto
+- [x] Mostrar estabelecimentos recomendados e populares
+- [x] Pesquisar estabelecimentos por nome ou serviço
+- [x] Página de estabelecimentos com detalhes e serviços
 
-- [x] Setup do banco de dados (postgreSQL)
-- [x] Seeding do banco (colocar dados)
-- [x] Introdução ao Next.js
-- [x] Tailwind e Shadcn
-- [x] Git Hooks
+## Detalhes do Estabelecimento
+- [x] Imagem do Estabelecimento, com botões de ações
+- [x] Mostrar informações do Estabelecimento
+- [x] Mostrar descrição do Estabelecimento
+- [x] Mostrar serviços do Estabelecimento
+- [x] Avaliar o Estabelecimento
+
+## Agendamento
+- [x] Botão para fazer agendamento
+- [x] Selecionar data e horário para agendamento
+- [x] Resumo do agendamento
+- [x] Confirmação de agendamento com validações
+- [x] Listagem de agendamentos (confirmados e finalizados)
+- [x] Detalhes do agendamento
+- [x] Cancelar agendamento
+- [x] Editar agendamento
 
 ## Tela Inicial
 

@@ -14,9 +14,9 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json()
-    const { barbershopId, score, comment } = body
+    const { establishmentId, score, comment } = body
 
-    if (!barbershopId || typeof score !== "number") {
+    if (!establishmentId || typeof score !== "number") {
       return NextResponse.json({ error: "Dados inválidos" }, { status: 400 })
     }
 
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
     const userId = typedSession.user?.id as string
 
     const existing = await db.rating.findFirst({
-      where: { userId, barbershopId },
+      where: { userId, establishmentId },
     })
 
     if (existing) {
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
         data: { score, comment },
       })
     } else {
-      await db.rating.create({ data: { userId, barbershopId, score, comment } })
+      await db.rating.create({ data: { userId, establishmentId, score, comment } })
     }
 
     return NextResponse.json({ ok: true })

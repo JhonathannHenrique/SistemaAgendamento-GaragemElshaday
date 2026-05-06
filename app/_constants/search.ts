@@ -1,31 +1,37 @@
-interface QuickSearchOption {
-  imageUrl: string
+import { Car, Gem, Shield, Sparkles } from "lucide-react"
+import { LucideIcon } from "lucide-react"
+
+export interface QuickSearchOption {
+  icon: LucideIcon
   title: string
 }
 
 export const quickSearchOptions: QuickSearchOption[] = [
   {
-    imageUrl: "/cabelo.svg",
-    title: "Cabelo",
+    icon: Car,
+    title: "Limpeza",
   },
   {
-    imageUrl: "/barba.svg",
-    title: "Barba",
+    icon: Sparkles,
+    title: "Polimento",
   },
   {
-    imageUrl: "/acabamento.svg",
-    title: "Acabamento",
+    icon: Shield,
+    title: "Proteção",
   },
   {
-    imageUrl: "/massagem.svg",
-    title: "Massagem",
-  },
-  {
-    imageUrl: "/sobrancelha.svg",
-    title: "Sobrancelha",
-  },
-  {
-    imageUrl: "/hidratacao.svg",
-    title: "Hidratação",
+    icon: Gem,
+    title: "Pacotes",
   },
 ]
+
+/**
+ * Mapa de palavras-chave para cada categoria.
+ * A busca filtra serviços cujo nome contenha qualquer uma das palavras.
+ */
+export const categoryKeywords: Record<string, string[]> = {
+  Limpeza: ["limpeza", "higienização"],
+  Polimento: ["polimento", "descontaminação"],
+  Proteção: ["enceramento", "vitrificação", "cristalização"],
+  Pacotes: ["pacote"],
+}

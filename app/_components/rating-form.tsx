@@ -5,13 +5,13 @@ import { useSession } from "next-auth/react"
 import { Button } from "@/app/_components/ui/button"
 
 interface RatingFormProps {
-  barbershopId: string
+  establishmentId: string
   initialScore?: number | null
   initialComment?: string | null
 }
 
 export default function RatingForm({
-  barbershopId,
+  establishmentId,
   initialScore = null,
   initialComment = "",
 }: RatingFormProps) {
@@ -28,7 +28,7 @@ export default function RatingForm({
   if (!session) {
     return (
       <div className="text-sm">
-        <p>Faça login para avaliar esta barbearia.</p>
+        <p>Faça login para avaliar este estabelecimento.</p>
       </div>
     )
   }
@@ -41,7 +41,7 @@ export default function RatingForm({
       const res = await fetch("/api/ratings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ barbershopId, score, comment }),
+        body: JSON.stringify({ establishmentId, score, comment }),
       })
 
       const data = await res.json()
