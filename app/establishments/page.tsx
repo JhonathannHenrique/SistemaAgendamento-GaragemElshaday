@@ -42,6 +42,7 @@ const EstablishmentsPage = async ({ searchParams }: EstablishmentsPageProps) => 
     }
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const establishments = await (db as any).establishment.findMany({
     where: orConditions.length > 0 ? { OR: orConditions } : {},
   })
@@ -64,6 +65,7 @@ const EstablishmentsPage = async ({ searchParams }: EstablishmentsPageProps) => 
           </h2>
         )}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
           {establishments.map((establishment: any) => (
             <EstablishmentItem key={establishment.id} establishment={establishment} />
           ))}

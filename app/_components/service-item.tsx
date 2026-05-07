@@ -14,7 +14,7 @@ import {
 import { Calendar } from "./ui/calendar"
 import { ptBR } from "date-fns/locale"
 import { useEffect, useMemo, useState } from "react"
-import { isPast, isToday, set } from "date-fns"
+import { set } from "date-fns"
 import { createBooking } from "../_actions/create-booking"
 import { useSession } from "next-auth/react"
 import { toast } from "sonner"
@@ -35,8 +35,6 @@ interface ServiceItemProps {
   service: Service
   establishment: Pick<Establishment, "name">
 }
-
-import { TIME_LIST } from "../_constants/booking"
 import { getTimeList } from "../_lib/booking-utils"
 
 const ServiceItem = ({ service, establishment }: ServiceItemProps) => {
@@ -106,6 +104,7 @@ const ServiceItem = ({ service, establishment }: ServiceItemProps) => {
           onClick: () => router.push("/bookings"),
         },
       })
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error(error)
       toast.error(error.message || "Erro ao criar reserva!")
@@ -119,7 +118,7 @@ const ServiceItem = ({ service, establishment }: ServiceItemProps) => {
       selectedDay,
       newServiceDuration: service.durationMinutes,
     })
-  }, [dayBookings, selectedDay])
+  }, [dayBookings, selectedDay, service.durationMinutes])
 
   return (
     <>

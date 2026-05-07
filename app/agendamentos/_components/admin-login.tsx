@@ -35,7 +35,7 @@ export const AdminLogin = () => {
       } else {
         setError(result.error || "Erro desconhecido");
       }
-    } catch (err) {
+    } catch {
       setError("Erro interno");
     } finally {
       setLoading(false);

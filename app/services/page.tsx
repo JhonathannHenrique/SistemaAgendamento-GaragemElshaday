@@ -59,6 +59,7 @@ const ServicesPage = async ({ searchParams }: ServicesPageProps) => {
         )}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
           {services.map((service: any) => (
             <div key={service.id} className="min-w-0">
               <ServiceItem

@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import Image from "next/image"
 import { db } from "./_lib/prisma"
 import Link from "next/link"
 import { quickSearchOptions } from "./_constants/search"

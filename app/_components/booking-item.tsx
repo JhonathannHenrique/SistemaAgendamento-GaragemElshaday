@@ -144,7 +144,7 @@ const BookingItem = ({ booking }: BookingItemProps) => {
       selectedDay,
       newServiceDuration: booking.service.durationMinutes,
     })
-  }, [dayBookings, selectedDay])
+  }, [dayBookings, selectedDay, booking.service.durationMinutes])
 
   return (
     <Sheet open={isSheetOpen} onOpenChange={handleSheetOpenChange}>
@@ -229,6 +229,7 @@ const BookingItem = ({ booking }: BookingItemProps) => {
           </div>
 
           <div className="space-y-3">
+            {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
             {establishment.phones.map((phone: any, index: number) => (
               <PhoneItem key={index} phone={phone} />
             ))}
