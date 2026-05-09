@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -79,7 +80,6 @@ model Service {
   description     String
   imageUrl        String
   price           Decimal       @db.Decimal(10, 2)
-  durationMinutes Int           @default(60)
   category        String?
   establishmentId String
   establishment   Establishment @relation(fields: [establishmentId], references: [id])

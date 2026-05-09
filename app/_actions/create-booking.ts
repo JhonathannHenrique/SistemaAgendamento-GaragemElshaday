@@ -4,8 +4,6 @@ import { revalidatePath } from "next/cache"
 import { db } from "../_lib/prisma"
 import { getServerSession } from "next-auth"
 import { authOptions } from "../_lib/auth"
-import { getBookings } from "./get-bookings"
-import { getEndDateTime, isOverlapping } from "../_lib/booking-utils"
 
 interface CreateBookingParams {
   serviceId: string
@@ -21,7 +19,7 @@ export const createBooking = async (params: CreateBookingParams) => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const userId = (user.user as any).id
 
-  // 1. Check if user already has an active booking (any booking in the future)
+  // 1. Verifica se o usuário já possui um agendamento ativo
   const userActiveBooking = await db.booking.findFirst({
     where: {
       userId,
@@ -37,27 +35,14 @@ export const createBooking = async (params: CreateBookingParams) => {
     )
   }
 
-  // 2. Check for time conflicts (server-side)
-  const service = await db.service.findUnique({
-    where: { id: params.serviceId },
+  // 2. Verifica se já existe agendamento no mesmo horário exato
+  const conflictingBooking = await db.booking.findFirst({
+    where: {
+      date: new Date(params.date),
+    },
   })
 
-  if (!service) {
-    throw new Error("Serviço não encontrado")
-  }
-
-  const newBookingStart = new Date(params.date)
-  const newBookingEnd = getEndDateTime(newBookingStart, service.durationMinutes)
-
-  const dayBookings = await getBookings({ date: newBookingStart })
-
-  const hasConflict = dayBookings.some((booking) => {
-    const bStart = new Date(booking.date)
-    const bEnd = getEndDateTime(bStart, booking.service.durationMinutes)
-    return isOverlapping(newBookingStart, newBookingEnd, bStart, bEnd)
-  })
-
-  if (hasConflict) {
+  if (conflictingBooking) {
     throw new Error("Este horário já foi reservado por outro cliente.")
   }
 

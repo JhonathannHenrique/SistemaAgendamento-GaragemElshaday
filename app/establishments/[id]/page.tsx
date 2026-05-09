@@ -240,7 +240,7 @@ const EstablishmentPage = async ({ params }: EstablishmentPageProps) => {
                     Sábado
                   </TableCell>
                   <TableCell className="flex justify-end px-0 py-1.5 text-sm text-white">
-                    08:00 - 18:00
+                    08:00 - 17:00
                   </TableCell>
                 </TableRow>
                 <TableRow className="hover:bg-0 border-0">

@@ -1,6 +1,6 @@
 "use client"
 
-import { Booking, Prisma, Service } from "@prisma/client"
+import { Booking, Prisma } from "@prisma/client"
 import { Avatar, AvatarImage } from "./ui/avatar"
 import { Badge } from "./ui/badge"
 import { Card, CardContent } from "./ui/card"
@@ -64,7 +64,7 @@ const BookingItem = ({ booking }: BookingItemProps) => {
   const [selectedTime, setSelectedTime] = useState<string | undefined>(
     undefined,
   )
-  const [dayBookings, setDayBookings] = useState<(Booking & { service: Service })[]>([])
+  const [dayBookings, setDayBookings] = useState<Booking[]>([])
 
   const {
     service: { establishment },
@@ -142,9 +142,8 @@ const BookingItem = ({ booking }: BookingItemProps) => {
     return getTimeList({
       bookings: dayBookings,
       selectedDay,
-      newServiceDuration: booking.service.durationMinutes,
     })
-  }, [dayBookings, selectedDay, booking.service.durationMinutes])
+  }, [dayBookings, selectedDay])
 
   return (
     <Sheet open={isSheetOpen} onOpenChange={handleSheetOpenChange}>
@@ -222,7 +221,6 @@ const BookingItem = ({ booking }: BookingItemProps) => {
 
           <div className="mb-3 mt-6">
             <BookingSummary
-              establishment={establishment}
               service={booking.service}
               selectedDate={booking.date}
             />
@@ -342,7 +340,6 @@ const BookingItem = ({ booking }: BookingItemProps) => {
                     {selectedDate && (
                       <div className="px-4 py-2">
                         <BookingSummary
-                          establishment={establishment}
                           service={booking.service}
                           selectedDate={selectedDate}
                         />

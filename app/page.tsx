@@ -26,7 +26,21 @@ const Home = async () => {
   const session = await getServerSession(authOptions)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const establishments = await (db as any).establishment.findMany({
-    include: { ratings: true, services: true },
+    include: { ratings: true },
+  })
+
+  const recommendedServices = await (db as any).service.findMany({
+    where: {
+      OR: [
+        { category: "Pacotes" },
+        { name: { contains: "pacote", mode: "insensitive" } },
+      ],
+    },
+    include: {
+      establishment: {
+        select: { name: true },
+      },
+    },
   })
 
   // Order recommended establishments by average rating (desc)
@@ -134,7 +148,7 @@ const Home = async () => {
 
         <Carousel opts={{ align: "start" }}>
           <CarouselContent className="gap-2 xl:gap-4">
-            {establishments[0]?.services?.map((service: any) => (
+          {recommendedServices.map((service: any) => (
               <CarouselItem
                 key={service.id}
                 className="basis-[85%] sm:basis-1/2 lg:basis-1/3"
@@ -142,7 +156,7 @@ const Home = async () => {
                 <div className="h-full pr-1 sm:pr-0">
                   <ServiceItem
                     service={JSON.parse(JSON.stringify(service))}
-                    establishment={JSON.parse(JSON.stringify(establishments[0]))}
+                    establishment={JSON.parse(JSON.stringify(service.establishment))}
                   />
                 </div>
               </CarouselItem>

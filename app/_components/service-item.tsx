@@ -45,7 +45,7 @@ const ServiceItem = ({ service, establishment }: ServiceItemProps) => {
   const [selectedTime, setSelectedTime] = useState<string | undefined>(
     undefined,
   )
-  const [dayBookings, setDayBookings] = useState<(Booking & { service: Service })[]>([])
+  const [dayBookings, setDayBookings] = useState<Booking[]>([])
   const [bookingSheetIsOpen, setBookingSheetIsOpen] = useState(false)
 
   useEffect(() => {
@@ -116,9 +116,8 @@ const ServiceItem = ({ service, establishment }: ServiceItemProps) => {
     return getTimeList({
       bookings: dayBookings,
       selectedDay,
-      newServiceDuration: service.durationMinutes,
     })
-  }, [dayBookings, selectedDay, service.durationMinutes])
+  }, [dayBookings, selectedDay])
 
   return (
     <>
@@ -155,9 +154,7 @@ const ServiceItem = ({ service, establishment }: ServiceItemProps) => {
                     currency: "BRL",
                   }).format(Number(service.price))}
                 </p>
-                <p className="text-xs text-gray-400">
-                  ⏱ {service.durationMinutes} min
-                </p>
+
               </div>
 
               <Sheet
@@ -258,7 +255,6 @@ const ServiceItem = ({ service, establishment }: ServiceItemProps) => {
                   {selectedDate && (
                     <div className="px-4 py-2">
                       <BookingSummary
-                        establishment={establishment}
                         service={service}
                         selectedDate={selectedDate}
                       />
