@@ -256,6 +256,7 @@ const ServiceItem = ({ service, establishment }: ServiceItemProps) => {
                     <div className="px-4 py-2">
                       <BookingSummary
                         service={service}
+                        establishment={establishment}
                         selectedDate={selectedDate}
                       />
                     </div>

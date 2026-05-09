@@ -222,6 +222,7 @@ const BookingItem = ({ booking }: BookingItemProps) => {
           <div className="mb-3 mt-6">
             <BookingSummary
               service={booking.service}
+              establishment={establishment}
               selectedDate={booking.date}
             />
           </div>
@@ -341,6 +342,7 @@ const BookingItem = ({ booking }: BookingItemProps) => {
                       <div className="px-4 py-2">
                         <BookingSummary
                           service={booking.service}
+                          establishment={establishment}
                           selectedDate={selectedDate}
                         />
                       </div>

@@ -1,15 +1,17 @@
 import { format } from "date-fns"
 import { Card, CardContent } from "./ui/card"
-import { Service } from "@prisma/client"
+import { Service, Establishment } from "@prisma/client"
 import { ptBR } from "date-fns/locale"
 
 interface BookingSummaryProps {
   service: Pick<Service, "name" | "price">
+  establishment: Pick<Establishment, "name">
   selectedDate: Date
 }
 
 const BookingSummary = ({
   service,
+  establishment,
   selectedDate,
 }: BookingSummaryProps) => {
   return (
@@ -23,6 +25,11 @@ const BookingSummary = ({
               currency: "BRL",
             }).format(Number(service.price))}
           </p>
+        </div>
+
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm text-gray-400">Estabelecimento</h2>
+          <p className="text-sm">{establishment.name}</p>
         </div>
 
         <div className="flex items-center justify-between">
