@@ -1,6 +1,6 @@
 import { format } from "date-fns"
 import { Card, CardContent } from "./ui/card"
-import { Service, Establishment } from "@prisma/client"
+import { Service } from "@prisma/client"
 import { ptBR } from "date-fns/locale"
 
 interface BookingSummaryProps {

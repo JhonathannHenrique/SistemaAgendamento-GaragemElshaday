@@ -156,7 +156,6 @@ const EstablishmentPage = async ({ params }: EstablishmentPageProps) => {
                 <ServiceItem
                   key={service.id}
                   service={JSON.parse(JSON.stringify(service))}
-                  establishment={JSON.parse(JSON.stringify(establishment))}
                 />
               ))}
             </div>

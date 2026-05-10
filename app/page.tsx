@@ -156,7 +156,6 @@ const Home = async () => {
                 <div className="h-full pr-1 sm:pr-0">
                   <ServiceItem
                     service={JSON.parse(JSON.stringify(service))}
-                    establishment={JSON.parse(JSON.stringify(service.establishment))}
                   />
                 </div>
               </CarouselItem>

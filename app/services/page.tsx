@@ -64,7 +64,6 @@ const ServicesPage = async ({ searchParams }: ServicesPageProps) => {
             <div key={service.id} className="min-w-0">
               <ServiceItem
                 service={JSON.parse(JSON.stringify(service))}
-                establishment={JSON.parse(JSON.stringify(service.establishment))}
               />
             </div>
           ))}

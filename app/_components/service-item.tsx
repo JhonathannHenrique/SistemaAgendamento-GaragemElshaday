@@ -1,6 +1,6 @@
 "use client"
 
-import { Establishment, Service, Booking } from "@prisma/client"
+import { Service, Booking } from "@prisma/client"
 import Image from "next/image"
 import { Button } from "./ui/button"
 import { Card, CardContent } from "./ui/card"
@@ -33,11 +33,10 @@ import BookingSummary from "./booking-summary"
 
 interface ServiceItemProps {
   service: Service
-  establishment: Pick<Establishment, "name">
 }
 import { getTimeList } from "../_lib/booking-utils"
 
-const ServiceItem = ({ service, establishment }: ServiceItemProps) => {
+const ServiceItem = ({ service }: ServiceItemProps) => {
   const { data } = useSession()
   const router = useRouter()
   const [signInDialogIsOpen, setSignInDialogIsOpen] = useState(false)
