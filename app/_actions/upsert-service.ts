@@ -2,19 +2,18 @@
 
 import { db } from "../_lib/prisma"
 import { revalidatePath } from "next/cache"
-import { z } from "zod"
 
-const serviceSchema = z.object({
-  id: z.string().optional(),
-  name: z.string().min(1),
-  description: z.string().min(1),
-  price: z.number().min(0),
-  imageUrl: z.string().url(),
-  durationMinutes: z.number().int().min(1),
-  category: z.string().optional(),
-})
+interface UpsertServiceData {
+  id?: string
+  name: string
+  description: string
+  price: number
+  imageUrl: string
+  durationMinutes: number
+  category?: string
+}
 
-export const upsertService = async (data: z.infer<typeof serviceSchema>) => {
+export const upsertService = async (data: UpsertServiceData) => {
   const establishment = await db.establishment.findFirst()
 
   if (!establishment) {

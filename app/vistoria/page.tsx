@@ -3,9 +3,8 @@
 import { jsPDF } from "jspdf"
 import autoTable from "jspdf-autotable"
 import { useState } from "react"
-import { ChevronLeft, Camera, User, Car, ClipboardCheck, Trash2, Clock, CheckCircle2, ArrowLeft } from "lucide-react"
+import { Camera, User, Car, ClipboardCheck, Trash2, ArrowLeft } from "lucide-react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import Image from "next/image"
 import { Button } from "../_components/ui/button"
 import { Input } from "../_components/ui/input"
@@ -108,7 +107,7 @@ export default function VistoriaPage() {
       // Attempt to add logo
       try {
         doc.addImage("/Logo-GE.png", "PNG", 15, 10, 40, 25)
-      } catch (e) {
+      } catch (_logoError) {
         doc.setFont("helvetica", "bold")
         doc.setFontSize(22)
         doc.setTextColor(255, 255, 255)
@@ -183,7 +182,7 @@ export default function VistoriaPage() {
           2: { cellWidth: "auto" },
         },
         styles: { fontSize: 9, cellPadding: 6, valign: "middle" },
-        didDrawCell: function (data: any) {
+        didDrawCell: function (data: { section: string; column: { index: number }; cell: { raw: string } }) {
           if (data.section === "body" && data.column.index === 1) {
             const status = data.cell.raw
             if (status === "OK") {
@@ -197,8 +196,8 @@ export default function VistoriaPage() {
       })
 
       // Photos
-      // @ts-ignore
-      let finalY = (doc as any).lastAutoTable.finalY + 15
+      // @ts-expect-error lastAutoTable is added by the autoTable plugin
+      let finalY = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 15
       const itemsWithPhotos = items.filter((item) => item.photos.length > 0)
 
       if (itemsWithPhotos.length > 0) {
@@ -271,7 +270,7 @@ Para darmos sequência aos serviços, por favor responda com: **"DE ACORDO"**.
       // Copy the message text to clipboard first
       try {
         await navigator.clipboard.writeText(textoMensagem)
-      } catch (_) {
+      } catch (_clipboardError) {
         // Clipboard may fail silently on some devices
       }
 
@@ -282,8 +281,8 @@ Para darmos sequência aos serviços, por favor responda com: **"DE ACORDO"**.
             files: [file],
           })
           toast.success("PDF compartilhado! A mensagem foi copiada — basta colar no WhatsApp.")
-        } catch (err: any) {
-          if (err.name === 'AbortError') {
+        } catch (err: unknown) {
+          if (err instanceof Error && err.name === 'AbortError') {
             return
           }
           downloadPDF(pdfBlob, fileName)
