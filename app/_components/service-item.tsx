@@ -31,12 +31,16 @@ import {
 } from "./ui/carousel"
 import BookingSummary from "./booking-summary"
 
+import { BusinessHours } from "../_lib/booking-logic"
+
 interface ServiceItemProps {
   service: Service
+  businessHours: BusinessHours
 }
+
 import { getTimeList } from "../_lib/booking-utils"
 
-const ServiceItem = ({ service }: ServiceItemProps) => {
+const ServiceItem = ({ service, businessHours }: ServiceItemProps) => {
   const { data } = useSession()
   const router = useRouter()
   const [signInDialogIsOpen, setSignInDialogIsOpen] = useState(false)
@@ -115,8 +119,11 @@ const ServiceItem = ({ service }: ServiceItemProps) => {
     return getTimeList({
       bookings: dayBookings,
       selectedDay,
+      durationMinutes: service.durationMinutes,
+      businessHours,
     })
-  }, [dayBookings, selectedDay])
+  }, [dayBookings, selectedDay, service.durationMinutes])
+
 
   return (
     <>

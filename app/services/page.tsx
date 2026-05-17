@@ -27,17 +27,31 @@ const ServicesPage = async ({ searchParams }: ServicesPageProps) => {
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const services = await (db as any).service.findMany({
-    where: orConditions.length > 0 ? { OR: orConditions } : {},
-    include: {
-      establishment: {
-        select: {
-          name: true,
+  const [services, establishment] = await Promise.all([
+    db.service.findMany({
+      where: orConditions.length > 0 ? { OR: orConditions } : {},
+      include: {
+        establishment: {
+          select: {
+            name: true,
+          },
         },
       },
-    },
-  })
+    }),
+    db.establishment.findFirst()
+  ])
+
+  const businessHours = establishment ? {
+    openingTime: establishment.openingTime,
+    closingTime: establishment.closingTime,
+    saturdayOpeningTime: establishment.saturdayOpeningTime,
+    saturdayClosingTime: establishment.saturdayClosingTime,
+  } : {
+    openingTime: "08:30",
+    closingTime: "18:00",
+    saturdayOpeningTime: "09:30",
+    saturdayClosingTime: "18:00"
+  }
 
   const searchLabel = searchParams.category
 
@@ -64,6 +78,7 @@ const ServicesPage = async ({ searchParams }: ServicesPageProps) => {
             <div key={service.id} className="min-w-0">
               <ServiceItem
                 service={JSON.parse(JSON.stringify(service))}
+                businessHours={businessHours}
               />
             </div>
           ))}

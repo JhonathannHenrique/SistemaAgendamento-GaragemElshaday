@@ -156,6 +156,12 @@ const EstablishmentPage = async ({ params }: EstablishmentPageProps) => {
                 <ServiceItem
                   key={service.id}
                   service={JSON.parse(JSON.stringify(service))}
+                  businessHours={{
+                    openingTime: establishment.openingTime,
+                    closingTime: establishment.closingTime,
+                    saturdayOpeningTime: establishment.saturdayOpeningTime,
+                    saturdayClosingTime: establishment.saturdayClosingTime,
+                  }}
                 />
               ))}
             </div>
@@ -196,42 +202,10 @@ const EstablishmentPage = async ({ params }: EstablishmentPageProps) => {
               <TableBody>
                 <TableRow className="hover:bg-0 border-0">
                   <TableCell className="px-0 py-1.5 text-sm text-gray-500">
-                    Segunda
+                    Segunda a Sexta
                   </TableCell>
                   <TableCell className="flex justify-end px-0 py-1.5 text-sm text-white">
-                    08:00 - 18:00
-                  </TableCell>
-                </TableRow>
-                <TableRow className="hover:bg-0 border-0">
-                  <TableCell className="px-0 py-1.5 text-sm text-gray-500">
-                    Terça-feira
-                  </TableCell>
-                  <TableCell className="flex justify-end px-0 py-1.5 text-sm text-white">
-                    08:00 - 18:00
-                  </TableCell>
-                </TableRow>
-                <TableRow className="hover:bg-0 border-0">
-                  <TableCell className="px-0 py-1.5 text-sm text-gray-500">
-                    Quarta-feira
-                  </TableCell>
-                  <TableCell className="flex justify-end px-0 py-1.5 text-sm text-white">
-                    08:00 - 18:00
-                  </TableCell>
-                </TableRow>
-                <TableRow className="hover:bg-0 border-0">
-                  <TableCell className="px-0 py-1.5 text-sm text-gray-500">
-                    Quinta-feira
-                  </TableCell>
-                  <TableCell className="flex justify-end px-0 py-1.5 text-sm text-white">
-                    08:00 - 18:00
-                  </TableCell>
-                </TableRow>
-                <TableRow className="hover:bg-0 border-0">
-                  <TableCell className="px-0 py-1.5 text-sm text-gray-500">
-                    Sexta-feira
-                  </TableCell>
-                  <TableCell className="flex justify-end px-0 py-1.5 text-sm text-white">
-                    08:00 - 18:00
+                    {establishment.openingTime} - {establishment.closingTime}
                   </TableCell>
                 </TableRow>
                 <TableRow className="hover:bg-0 border-0">
@@ -239,7 +213,7 @@ const EstablishmentPage = async ({ params }: EstablishmentPageProps) => {
                     Sábado
                   </TableCell>
                   <TableCell className="flex justify-end px-0 py-1.5 text-sm text-white">
-                    08:00 - 17:00
+                    {establishment.saturdayOpeningTime} - {establishment.saturdayClosingTime}
                   </TableCell>
                 </TableRow>
                 <TableRow className="hover:bg-0 border-0">

@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>Checklist Vistoria NR Detailer</title>
+
+    <!-- Bibliotecas para PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap');
+
+        :root {
+            --primary: #CB0613;
+            --primary-hover: #A0050F;
+            --bg-dark: #000000;
+            --card-bg: #111111;
+            --border-color: #222222;
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            overflow-x: hidden;
+            width: 100%;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 80px 0 40px 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* HEADER */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            height: 70px;
+            display: flex;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        #logo-img {
+            max-height: 40px;
+            object-fit: contain;
+        }
+
+        .logo-text {
+            font-weight: 900;
+            font-size: 18px;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+        }
+
+        .logo-text span {
+            color: var(--primary);
+        }
+
+        /* CARDS */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-title {
+            color: var(--primary);
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 13px;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* INPUTS */
+        .field {
+            margin-bottom: 16px;
+        }
+
+        label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        input,
+        textarea {
+            background-color: #000;
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 16px;
+            width: 100%;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(203, 6, 19, 0.2);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* CHECKLIST ITENS */
+        .item {
+            padding: 18px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-label {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .item-cat {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .status-group {
+            display: flex;
+            background: #000;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            padding: 3px;
+        }
+
+        .status-btn {
+            padding: 8px 16px;
+            border: none;
+            background: none;
+            color: #4b5563;
+            font-size: 11px;
+            font-weight: 800;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .active-ok {
+            background-color: #10b981 !important;
+            color: white !important;
+        }
+
+        .active-avaria {
+            background-color: var(--primary) !important;
+            color: white !important;
+        }
+
+        /* AREA OCULTA */
+        .area-avaria {
+            display: none;
+            margin-top: 15px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .btn-foto {
+            background: #1a1a1a;
+            color: white;
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 12px 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .container-fotos {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .thumb {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            border: 1.5px solid var(--primary);
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .del-foto {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-gerar {
+            background-color: var(--primary);
+            color: white;
+            width: 100%;
+            padding: 20px;
+            border: none;
+            border-radius: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 16px;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(203, 6, 19, 0.4);
+            transition: all 0.2s;
+        }
+
+        .btn-gerar:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-gerar:active {
+            transform: translateY(0);
+        }
+
+        #file-logo {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="container header-content">
+            <div class="logo-area">
+                <img id="logo-img" src="/Logo-GE.png" alt="Garagem Elshaday">
+                <div id="logo-text-def" class="logo-text">GARAGEM <span>ELSHADAY</span></div>
+            </div>
+            <div style="font-size: 10px; font-weight: 800; opacity: 0.8; text-align: right; color: var(--text-muted);">
+                VISTORIA<br>DIGITAL</div>
+        </div>
+    </header>
+
+    <input type="file" id="file-logo" accept="image/*" onchange="loadLogo(this)">
+
+    <div class="container">
+
+        <div class="card">
+            <div class="card-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                Dados do Cliente
+            </div>
+            <div class="grid">
+                <div class="field">
+                    <label>Nome do Cliente</label>
+                    <input type="text" id="cliente_nome" placeholder="Nome completo">
+                </div>
+                <div class="field">
+                    <label>Modelo / Marca</label>
+                    <input type="text" id="modelo" placeholder="Ex: VW Golf">
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                        d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2">
+                    </path>
+                    <circle cx="7" cy="17" r="2"></circle>
+                    <circle cx="17" cy="17" r="2"></circle>
+                </svg>
+                Dados do Veículo
+            </div>
+            <div class="grid">
+                <div class="field">
+                    <label>Placa</label>
+                    <input type="text" id="placa" placeholder="ABC-1234">
+                </div>
+                <div class="field">
+                    <label>Quilometragem (KM)</label>
+                    <input type="number" id="km" placeholder="00000">
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                Itens de Inspeção
+            </div>
+            <div id="checklist-container"></div>
+        </div>
+
+        <button onclick="gerarECompartilhar()" class="btn-gerar">FINALIZAR E ENVIAR AO CLIENTE</button>
+
+    </div>
+
+    <script>
+        const itens = [
+            { c: "Exterior", l: "Pintura e Funilaria" },
+            { c: "Exterior", l: "Pneus e Rodas" },
+            { c: "Exterior", l: "Vidros e Retrovisores" },
+            { c: "Pneus", l: "Estado das Rodas e Pneus" },
+            { c: "Iluminação", l: "Faróis e Lanternas" },
+            { c: "Interior", l: "Bancos e Revestimentos" },
+            { c: "Interior", l: "Painel e Multimídia" },
+            { c: "Extras", l: "Estepe e Macaco" }
+        ];
+
+        let logoBase64 = localStorage.getItem('vistoria_logo') || "";
+        const fotosDB = {};
+
+        function getLogoURL() {
+            return logoBase64 || "/public/Logo-GE.png";
+        }
+
+        const container = document.getElementById('checklist-container');
+        itens.forEach((item, i) => {
+            fotosDB[i] = [];
+            container.innerHTML += `
+                <div class="item">
+                    <div class="item-header">
+                        <div class="item-info">
+                            <div class="item-cat">${item.c}</div>
+                            <div class="item-label">${item.l}</div>
+                        </div>
+                        <div class="status-group">
+                            <button onclick="setStatus(${i}, 'OK', this)" class="status-btn active-ok">OK</button>
+                            <button onclick="setStatus(${i}, 'AVARIA', this)" class="status-btn">AVARIA</button>
+                        </div>
+                    </div>
+                    
+                    <div id="avaria-box-${i}" class="area-avaria">
+                        <textarea id="obs-${i}" placeholder="Descreva os detalhes da avaria aqui..."></textarea>
+                        <input type="file" id="cam-${i}" accept="image/*" capture="environment" style="display:none" onchange="addFoto(${i}, this)">
+                        <button class="btn-foto" onclick="document.getElementById('cam-${i}').click()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                            Adicionar Foto da Avaria
+                        </button>
+                        <div id="galeria-${i}" class="container-fotos"></div>
+                    </div>
+                    <input type="hidden" id="status-${i}" value="OK">
+                </div>
+            `;
+        });
+
+        function setStatus(i, val, btn) {
+            document.getElementById(`status-${i}`).value = val;
+            const box = document.getElementById(`avaria-box-${i}`);
+            const buttons = btn.parentElement.querySelectorAll('.status-btn');
+            buttons.forEach(b => b.classList.remove('active-ok', 'active-avaria'));
+
+            if (val === 'OK') {
+                btn.classList.add('active-ok');
+                box.style.display = 'none';
+            } else {
+                btn.classList.add('active-avaria');
+                box.style.display = 'block';
+            }
+        }
+
+        function addFoto(i, input) {
+            if (fotosDB[i].length >= 3) return alert("Máximo 3 fotos por item");
+            const file = input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                fotosDB[i].push(e.target.result);
+                renderGaleria(i);
+            };
+            reader.readAsDataURL(file);
+            input.value = "";
+        }
+
+        function renderGaleria(i) {
+            const div = document.getElementById(`galeria-${i}`);
+            div.innerHTML = fotosDB[i].map((img, idx) => `
+                <div class="thumb" style="background-image:url(${img})">
+                    <button class="del-foto" onclick="fotosDB[${i}].splice(${idx},1);renderGaleria(${i})">×</button>
+                </div>
+            `).join('');
+        }
+
+        async function gerarECompartilhar() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            const clienteNome = (document.getElementById('cliente_nome').value || 'Cliente').toUpperCase();
+            const placa = (document.getElementById('placa').value || 'S/P').toUpperCase();
+            const modelo = (document.getElementById('modelo').value || 'Veículo').toUpperCase();
+            const km = document.getElementById('km').value || '0';
+            const dataHora = new Date().toLocaleString('pt-BR');
+
+            // --- ESTILOS GERAIS ---
+            const corPrimaria = [203, 6, 19]; // #CB0613
+            const corFundo = [248, 249, 250];
+
+            // 1. CABEÇALHO DESIGN
+            doc.setFillColor(30, 30, 30);
+            doc.rect(0, 0, 210, 45, 'F');
+
+            // Logo
+            try {
+                const currentLogo = getLogoURL();
+                doc.addImage(currentLogo, 'PNG', 15, 10, 40, 25);
+            } catch (e) {
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(22);
+                doc.setTextColor(255, 255, 255);
+                doc.text("GARAGEM", 15, 22);
+                doc.setTextColor(corPrimaria[0], corPrimaria[1], corPrimaria[2]);
+                doc.text("ELSHADAY", 15, 32);
+            }
+
+            // Título e Meta
+            doc.setFontSize(14);
+            doc.setTextColor(255, 255, 255);
+            doc.setFont("helvetica", "bold");
+            doc.text("RELATÓRIO DE VISTORIA", 130, 22, { align: 'left' });
+
+            doc.setFontSize(9);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(180, 180, 180);
+            doc.text(`DATA: ${dataHora}`, 130, 28);
+            doc.text(`ID: #${Math.floor(Math.random() * 90000) + 10000}`, 130, 33);
+
+            // 2. BOX DE DADOS DO VEÍCULO
+            doc.setFillColor(corFundo[0], corFundo[1], corFundo[2]);
+            doc.roundedRect(15, 50, 180, 30, 3, 3, 'F');
+            doc.setDrawColor(220, 220, 220);
+            doc.roundedRect(15, 50, 180, 30, 3, 3, 'S');
+
+            const labelStyle = (x, y, text) => {
+                doc.setFontSize(8);
+                doc.setTextColor(100, 100, 100);
+                doc.setFont("helvetica", "bold");
+                doc.text(text, x, y);
+            }
+
+            const valueStyle = (x, y, text) => {
+                doc.setFontSize(11);
+                doc.setTextColor(40, 40, 40);
+                doc.setFont("helvetica", "bold");
+                doc.text(text, x, y);
+            }
+
+            labelStyle(20, 58, "CLIENTE");
+            valueStyle(20, 66, clienteNome);
+
+            labelStyle(85, 58, "VEÍCULO");
+            valueStyle(85, 66, modelo);
+
+            labelStyle(145, 58, "PLACA");
+            valueStyle(145, 66, placa);
+
+            labelStyle(175, 58, "KM");
+            valueStyle(175, 66, km);
+
+            // 3. TABELA DE ITENS
+            const tableData = [];
+            itens.forEach((item, i) => {
+                const s = document.getElementById(`status-${i}`).value;
+                const o = s === 'AVARIA' ? document.getElementById(`obs-${i}`).value : 'Conforme padrões.';
+                tableData.push([item.l.toUpperCase(), s, o]);
+            });
+
+            doc.autoTable({
+                startY: 90,
+                head: [['ITEM DE INSPEÇÃO', 'STATUS', 'OBSERVAÇÕES DETALHADAS']],
+                body: tableData,
+                theme: 'grid',
+                headStyles: {
+                    fillColor: [40, 40, 40],
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold',
+                    halign: 'center',
+                    fontSize: 10
+                },
+                columnStyles: {
+                    0: { cellWidth: 50, fontStyle: 'bold' },
+                    1: { cellWidth: 30, halign: 'center' },
+                    2: { cellWidth: 'auto' }
+                },
+                styles: { fontSize: 9, cellPadding: 6, valign: 'middle' },
+                didDrawCell: function (data) {
+                    if (data.section === 'body' && data.column.index === 1) {
+                        const status = data.cell.raw;
+                        if (status === 'OK') {
+                            doc.setTextColor(16, 185, 129); // Verde
+                        } else {
+                            doc.setTextColor(corPrimaria[0], corPrimaria[1], corPrimaria[2]); // Vermelho
+                            doc.setFont("helvetica", "bold");
+                        }
+                    }
+                }
+            });
+
+            // 4. REGISTRO FOTOGRÁFICO
+            let finalY = doc.lastAutoTable.finalY + 15;
+            const itensComAvaria = [];
+            itens.forEach((item, i) => {
+                if (fotosDB[i].length > 0) itensComAvaria.push({ n: item.l, f: fotosDB[i] });
+            });
+
+            if (itensComAvaria.length > 0) {
+                if (finalY > 230) { doc.addPage(); finalY = 20; }
+
+                doc.setFillColor(corPrimaria[0], corPrimaria[1], corPrimaria[2]);
+                doc.rect(15, finalY, 180, 8, 'F');
+                doc.setFontSize(10);
+                doc.setTextColor(255, 255, 255);
+                doc.setFont("helvetica", "bold");
+                doc.text("REGISTRO FOTOGRÁFICO DE AVARIAS", 105, finalY + 5.5, { align: 'center' });
+
+                finalY += 15;
+
+                itensComAvaria.forEach(item => {
+                    if (finalY > 230) { doc.addPage(); finalY = 20; }
+
+                    doc.setFontSize(9);
+                    doc.setTextColor(40, 40, 40);
+                    doc.setFont("helvetica", "bold");
+                    doc.text(`• ${item.n.toUpperCase()}`, 15, finalY);
+                    finalY += 6;
+
+                    let xPos = 15;
+                    item.f.forEach(img => {
+                        doc.setDrawColor(200, 200, 200);
+                        doc.rect(xPos, finalY, 44, 44);
+                        doc.addImage(img, 'JPEG', xPos + 1, finalY + 1, 42, 42);
+                        xPos += 47;
+                    });
+                    finalY += 52;
+                });
+            }
+
+            // 5. RODAPÉ
+            const pageCount = doc.internal.getNumberOfPages();
+            for (let i = 1; i <= pageCount; i++) {
+                doc.setPage(i);
+                doc.setFillColor(30, 30, 30);
+                doc.rect(0, 282, 210, 15, 'F');
+                doc.setFontSize(8);
+                doc.setTextColor(255, 255, 255);
+                doc.text("GARAGEM ELSHADAY", 105, 289, { align: 'center' });
+                doc.setTextColor(150, 150, 150);
+                doc.text(`Página ${i} de ${pageCount}`, 195, 289, { align: 'right' });
+            }
+
+            // FINALIZAÇÃO
+            const pdfBlob = doc.output('blob');
+            const fileName = `Vistoria_${placa}_${modelo.replace(/\s+/g, '_')}.pdf`;
+            const file = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+            const textoMensagem = `Olá *${clienteNome}*! 🚗✌️
+            
+            Segue o *Relatório de Vistoria Digital* do seu *${modelo}* (Placa: ${placa}).
+            
+            Realizamos uma inspeção detalhada para garantir a máxima transparência e cuidado com seu veículo durante nossa estadia.
+            
+            📍 *Favor conferir o documento anexo.*
+            
+            Para darmos sequência aos serviços, por favor responda com: **"DE ACORDO"**.
+            
+            *Garagem Elshaday* 🫧🔴✨`;
+
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({
+                        files: [file],
+                        title: 'Vistoria Garagem Elshaday',
+                        text: textoMensagem
+                    });
+                } catch (err) {
+                    fallbackCompartilhamento(textoMensagem, pdfBlob, fileName);
+                }
+            } else {
+                fallbackCompartilhamento(textoMensagem, pdfBlob, fileName);
+            }
+        }
+
+        function fallbackCompartilhamento(texto, blob, fileName) {
+            navigator.clipboard.writeText(texto).then(() => {
+                alert("✅ Relatório gerado com sucesso!\n\n1. O PDF será baixado agora.\n2. O texto da mensagem foi copiado.\n3. Basta colar e enviar no WhatsApp do cliente.");
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = fileName;
+                link.click();
+            });
+        }
+    </script>
+</body>
+
+</html>

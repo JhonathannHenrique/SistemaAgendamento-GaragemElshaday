@@ -1,14 +1,27 @@
 import { Booking } from "@prisma/client"
-import { isPast, isToday, set } from "date-fns"
-import { TIME_LIST } from "../_constants/booking"
+import { isPast, isToday, set, getDay } from "date-fns"
+import { WEEKDAY_TIME_LIST, SATURDAY_TIME_LIST } from "../_constants/booking"
+import { calculateBookingEndDate, isBookingOverlapping, BusinessHours } from "./booking-logic"
 
 interface GetTimeListProps {
   bookings: Booking[]
   selectedDay: Date
+  durationMinutes: number
+  businessHours: BusinessHours
 }
 
-export const getTimeList = ({ bookings, selectedDay }: GetTimeListProps) => {
-  return TIME_LIST.filter((time) => {
+export const getTimeList = ({ bookings, selectedDay, durationMinutes, businessHours }: GetTimeListProps) => {
+  const day = getDay(selectedDay)
+  const isSaturday = day === 6
+  const isSunday = day === 0
+
+  if (isSunday) {
+    return []
+  }
+
+  const list = isSaturday ? SATURDAY_TIME_LIST : WEEKDAY_TIME_LIST
+
+  return list.filter((time) => {
     const hour = Number(time.split(":")[0])
     const minutes = Number(time.split(":")[1])
 
@@ -23,11 +36,19 @@ export const getTimeList = ({ bookings, selectedDay }: GetTimeListProps) => {
       return false
     }
 
-    const hasBooking = bookings.some(
+    // Calcula o fim previsto para este slot baseado na duração do serviço atual
+    const slotEnd = calculateBookingEndDate(slotStart, durationMinutes, businessHours)
+
+    const hasBookingConflict = bookings.some(
       (booking) =>
-        new Date(booking.date).getTime() === slotStart.getTime(),
+        isBookingOverlapping(
+          new Date(booking.date),
+          new Date(booking.endDate),
+          slotStart,
+          slotEnd,
+        ),
     )
 
-    return !hasBooking
+    return !hasBookingConflict
   })
 }

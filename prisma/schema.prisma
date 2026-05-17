@@ -68,6 +68,10 @@ model Establishment {
   phones      String[]
   description String
   imageUrl    String
+  openingTime String    @default("08:30")
+  closingTime String    @default("18:00")
+  saturdayOpeningTime String @default("09:30")
+  saturdayClosingTime String @default("18:00")
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   services    Service[]
@@ -83,6 +87,7 @@ model Service {
   category        String?
   establishmentId String
   establishment   Establishment @relation(fields: [establishmentId], references: [id])
+  durationMinutes Int
   bookings        Booking[]
 }
 
@@ -92,9 +97,11 @@ model Booking {
   user      User     @relation(fields: [userId], references: [id])
   serviceId String
   service   Service  @relation(fields: [serviceId], references: [id])
-  date      DateTime
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  date            DateTime
+  endDate         DateTime
+  durationMinutes Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
 
 model Rating {

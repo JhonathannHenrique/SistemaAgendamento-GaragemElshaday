@@ -142,8 +142,9 @@ const BookingItem = ({ booking }: BookingItemProps) => {
     return getTimeList({
       bookings: dayBookings,
       selectedDay,
+      durationMinutes: booking.service.durationMinutes,
     })
-  }, [dayBookings, selectedDay])
+  }, [dayBookings, selectedDay, booking.service.durationMinutes])
 
   return (
     <Sheet open={isSheetOpen} onOpenChange={handleSheetOpenChange}>

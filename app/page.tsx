@@ -29,7 +29,9 @@ const Home = async () => {
     include: { ratings: true },
   })
 
-  const recommendedServices = await (db as any).service.findMany({
+  const establishment = await db.establishment.findFirst()
+
+  const recommendedServices = await db.service.findMany({
     where: {
       OR: [
         { category: "Pacotes" },
@@ -42,6 +44,13 @@ const Home = async () => {
       },
     },
   })
+
+  const businessHours = establishment ? {
+    openingTime: establishment.openingTime,
+    closingTime: establishment.closingTime,
+    saturdayOpeningTime: establishment.saturdayOpeningTime,
+    saturdayClosingTime: establishment.saturdayClosingTime,
+  } : undefined
 
   // Order recommended establishments by average rating (desc)
   const establishmentsWithAvg = establishments
@@ -156,6 +165,12 @@ const Home = async () => {
                 <div className="h-full pr-1 sm:pr-0">
                   <ServiceItem
                     service={JSON.parse(JSON.stringify(service))}
+                    businessHours={businessHours || {
+                      openingTime: "08:30",
+                      closingTime: "18:00",
+                      saturdayOpeningTime: "09:30",
+                      saturdayClosingTime: "18:00"
+                    }}
                   />
                 </div>
               </CarouselItem>
