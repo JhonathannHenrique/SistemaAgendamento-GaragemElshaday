@@ -107,7 +107,7 @@ export default function VistoriaPage() {
       // Attempt to add logo
       try {
         doc.addImage("/Logo-GE.png", "PNG", 15, 10, 40, 25)
-      } catch (_logoError) {
+      } catch {
         doc.setFont("helvetica", "bold")
         doc.setFontSize(22)
         doc.setTextColor(255, 255, 255)
@@ -163,7 +163,6 @@ export default function VistoriaPage() {
         item.status === "AVARIA" ? item.observations : "Conforme padrões.",
       ])
 
-      // @ts-expect-error autoTable extends jsPDF at runtime
       autoTable(doc, {
         startY: 90,
         head: [["ITEM DE INSPEÇÃO", "STATUS", "OBSERVAÇÕES DETALHADAS"]],
@@ -271,7 +270,7 @@ Para darmos sequência aos serviços, por favor responda com: **"DE ACORDO"**.
       // Copy the message text to clipboard first
       try {
         await navigator.clipboard.writeText(textoMensagem)
-      } catch (_clipboardError) {
+      } catch {
         // Clipboard may fail silently on some devices
       }
 

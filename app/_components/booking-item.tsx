@@ -143,8 +143,14 @@ const BookingItem = ({ booking }: BookingItemProps) => {
       bookings: dayBookings,
       selectedDay,
       durationMinutes: booking.service.durationMinutes,
+      businessHours: {
+        openingTime: establishment.openingTime,
+        closingTime: establishment.closingTime,
+        saturdayOpeningTime: establishment.saturdayOpeningTime,
+        saturdayClosingTime: establishment.saturdayClosingTime,
+      },
     })
-  }, [dayBookings, selectedDay, booking.service.durationMinutes])
+  }, [dayBookings, selectedDay, booking.service.durationMinutes, establishment])
 
   return (
     <Sheet open={isSheetOpen} onOpenChange={handleSheetOpenChange}>

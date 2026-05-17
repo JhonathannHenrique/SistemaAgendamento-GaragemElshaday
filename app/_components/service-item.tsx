@@ -122,7 +122,7 @@ const ServiceItem = ({ service, businessHours }: ServiceItemProps) => {
       durationMinutes: service.durationMinutes,
       businessHours,
     })
-  }, [dayBookings, selectedDay, service.durationMinutes])
+  }, [dayBookings, selectedDay, service.durationMinutes, businessHours])
 
 
   return (
