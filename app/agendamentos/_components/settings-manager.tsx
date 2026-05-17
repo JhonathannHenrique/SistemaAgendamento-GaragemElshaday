@@ -39,7 +39,7 @@ export const SettingsManager = ({ establishment }: SettingsManagerProps) => {
       })
 
       toast.success("Configurações atualizadas com sucesso!")
-    } catch (_error) {
+    } catch {
       toast.error("Erro ao atualizar configurações.")
     }
   }

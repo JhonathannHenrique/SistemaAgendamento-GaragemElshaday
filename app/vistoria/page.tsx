@@ -163,7 +163,7 @@ export default function VistoriaPage() {
         item.status === "AVARIA" ? item.observations : "Conforme padrões.",
       ])
 
-      // @ts-ignore
+      // @ts-expect-error autoTable extends jsPDF at runtime
       autoTable(doc, {
         startY: 90,
         head: [["ITEM DE INSPEÇÃO", "STATUS", "OBSERVAÇÕES DETALHADAS"]],
@@ -182,7 +182,8 @@ export default function VistoriaPage() {
           2: { cellWidth: "auto" },
         },
         styles: { fontSize: 9, cellPadding: 6, valign: "middle" },
-        didDrawCell: function (data: { section: string; column: { index: number }; cell: { raw: string } }) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        didDrawCell: function (data: any) {
           if (data.section === "body" && data.column.index === 1) {
             const status = data.cell.raw
             if (status === "OK") {
@@ -196,8 +197,8 @@ export default function VistoriaPage() {
       })
 
       // Photos
-      // @ts-expect-error lastAutoTable is added by the autoTable plugin
-      let finalY = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 15
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let finalY = (doc as any).lastAutoTable.finalY + 15
       const itemsWithPhotos = items.filter((item) => item.photos.length > 0)
 
       if (itemsWithPhotos.length > 0) {

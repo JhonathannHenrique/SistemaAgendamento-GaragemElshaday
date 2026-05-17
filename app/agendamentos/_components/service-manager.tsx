@@ -56,7 +56,7 @@ export const ServiceManager = ({ services }: ServiceManagerProps) => {
       toast.success("Serviço salvo com sucesso!")
       setIsDialogOpen(false)
       setSelectedService(null)
-    } catch (_error) {
+    } catch {
       toast.error("Erro ao salvar o serviço.")
     }
   }
@@ -67,7 +67,7 @@ export const ServiceManager = ({ services }: ServiceManagerProps) => {
     try {
       await deleteService(id)
       toast.success("Serviço excluído com sucesso!")
-    } catch (_error) {
+    } catch {
       toast.error("Erro ao excluir o serviço.")
     }
   }
