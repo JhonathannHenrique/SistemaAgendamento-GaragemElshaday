@@ -38,3 +38,6 @@ next-env.d.ts
 .env
 dump.sql
 supabase_migration.sql
+# logs
+debug.log
+*.log
